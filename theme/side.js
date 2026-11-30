@@ -80,7 +80,9 @@ function bibtexButtons() {
         setTimeout(() => { button.textContent = "[BibTeX]"; }, 1500);
       } catch { pre.hidden = false; }
     });
-    pre.before(button);
+    // At the end of the work's own line, not on a line of its own.
+    const line = pre.previousElementSibling;
+    line?.tagName === "P" ? line.append(button) : pre.before(button);
   }
 }
 bibtexButtons();
