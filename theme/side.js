@@ -61,3 +61,27 @@ document.addEventListener("click", (event) => {
   if (!event.target.closest(".side-body .link[data-target]")) return;
   setTimeout(() => document.getElementById("main-wrapper")?.scrollTo({ left: 0 }), 0);
 });
+
+// The publications list carries each work's BibTeX as a ```bibtex block (the
+// vault's ORCID sync writes it). Hide it behind a [BibTeX] button that copies
+// it; if copying is not allowed, show the block so it can be copied by hand.
+function bibtexButtons() {
+  for (const pre of document.querySelectorAll("pre.language-bibtex:not([data-bib])")) {
+    pre.dataset.bib = "";
+    pre.hidden = true;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "bib-copy";
+    button.textContent = "[BibTeX]";
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent.trim());
+        button.textContent = "[Copied]";
+        setTimeout(() => { button.textContent = "[BibTeX]"; }, 1500);
+      } catch { pre.hidden = false; }
+    });
+    pre.before(button);
+  }
+}
+bibtexButtons();
+document.addEventListener("htmx:afterSettle", bibtexButtons);

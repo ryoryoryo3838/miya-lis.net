@@ -90,6 +90,8 @@ nav#toc a.bullet, .side-part a.bullet { color: var(--orange); opacity: 1; }
 #home-link { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1em; }
 .side-tab { padding: 2px 4px; font-weight: 200; color: var(--ink-muted); border-radius: var(--radius-sm); text-decoration: none; }
 .side-tab:hover { color: var(--ink); background: var(--green-soft); }
+.bib-copy { font: inherit; font-size: .9em; padding: 2px 4px; margin-left: .3em; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: pointer; }
+.bib-copy:hover, .bib-copy:focus-visible { color: var(--ink); background: var(--green-soft); }
 .side-tab--nav::before { content: "«"; display: inline-block; transform: rotate(90deg); margin-right: .4em; }
 .nav-top { padding: 0 .5em 1em 0; margin-bottom: 1em; border-bottom: 1px solid var(--line); }
 .nav-top > .block > h1 { font-size: 16pt; margin-top: 0; }
