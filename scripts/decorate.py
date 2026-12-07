@@ -17,6 +17,9 @@ wrote between the tags:
   #main-wrapper, so a Forester htmx swap of #main-wrapper brings this page's
   along;
 - dates on the meta line in Japanese (2026年8月2日);
+- on every tree's <section>, data-taxon="contact" for a tree whose taxon is
+  Contact, so the theme can style a kind of tree (Forester writes the taxon
+  only as heading text);
 - the site root as a copy of the Home tree;
 - a 404 page for wrangler's not_found_handling.
 
@@ -179,6 +182,16 @@ def japanese(page):
         lambda m: "%s%s年%d月%d日<" % (m.group(1), m.group(4), MONTHS.index(m.group(2)) + 1, int(m.group(3))), page)
 
 
+# A tree's section and its heading's taxon, "Contact. " or "Contact <span
+# class="section-number">"; Forester breaks lines between attributes.
+TAXON = re.compile(r'<section(?=\s+class="block)([^>]*>\s*<header>\s*<h1>\s*<span\s+class="taxon">)([^<.]*[^<.\s])(?=\s*[.<])')
+
+
+def mark_taxa(page):
+    return TAXON.sub(lambda m: '<section data-taxon="%s"%s%s' % (
+        html.escape(re.sub(r"\s+", "-", m.group(2).strip().lower()), quote=True), m.group(1), m.group(2)), page)
+
+
 TOC = re.compile(r'<nav\s+id="toc">(.*?)</nav>', re.S)
 FOOTER = re.compile(r'<footer>(.*?)</footer>', re.S)
 ID = re.compile(r'\sid="[^"]*"')
@@ -298,6 +311,7 @@ def share_head(page, canonical, title, share_title, og_type):
 
 def dress(page, *, canonical, title, share_title, og_type, shell, home):
     head = share_head(page, canonical, title, share_title, og_type) + THEME_HEAD
+    page = mark_taxa(page)  # before side_view copies the backmatter
     body = '<body class="miya-native%s">' % (" miya-home" if home else "")
     end = page.find("</head>")
     page = FORESTER_SHARE.sub("", page[:end]) + page[end:]
