@@ -61,7 +61,8 @@ build_forest() {
   # would otherwise stay on the site.
   rm -rf output
   "$forester" build forest.toml
-  python3 "$script_dir/decorate.py"
+  # The theme is the forester-theme submodule (miya-lis-forester-theme).
+  python3 forester-theme/scripts/decorate.py
 }
 
 case "${1:-}" in

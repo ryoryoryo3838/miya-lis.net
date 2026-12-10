@@ -1,0 +1,4 @@
+[submodule "forester-theme"]
+	path = forester-theme
+	url = https://github.com/ryoryoryo3838/miya-lis-forester-theme.git
+	branch = main

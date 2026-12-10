@@ -28,7 +28,18 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      # The theme is a public submodule; the vault is never one (see below).
       - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      # Build with the theme's latest main, not the commit the submodule pins:
+      # the pin is only for local builds. THEME_SHA joins the deploy marker's
+      # key, so a theme change alone is not skipped as an unchanged site.
+      - name: Update the theme to its latest
+        run: |
+          git submodule update --remote --depth 1 forester-theme
+          echo "THEME_SHA=$(git -C forester-theme rev-parse HEAD)" >> "$GITHUB_ENV"
 
       # GITHUB_TOKEN is scoped to this repository, so reading the private
       # vault needs CONTENT_TOKEN. Not actions/checkout: git's own messages name
@@ -72,7 +83,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .projection/deployed
-          key: deployed-${{ github.sha }}-${{ hashFiles('.projection/public-forest.json') }}
+          key: deployed-${{ github.sha }}-${{ env.THEME_SHA }}-${{ hashFiles('.projection/public-forest.json') }}
           lookup-only: true
 
       - name: Skip an unchanged site
@@ -150,4 +161,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .projection/deployed
-          key: deployed-${{ github.sha }}-${{ hashFiles('.projection/public-forest.json') }}
+          key: deployed-${{ github.sha }}-${{ env.THEME_SHA }}-${{ hashFiles('.projection/public-forest.json') }}
