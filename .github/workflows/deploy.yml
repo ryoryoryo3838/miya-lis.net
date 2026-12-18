@@ -20,9 +20,9 @@ concurrency:
 # and the vault clone prints nothing at all.
 env:
   # The Forester hybrid plugin, whose public projection settles what leaves the vault.
-  PLUGIN_REVISION: d058fef187c829b81463a64fd3c9fff508661e31
-  # tree_of_md with the unavailable node and the numbered/expanded/metadata flags.
-  TREE_OF_MD_REVISION: 4b16ecfc13341ca5328066fa4fe651af0b2f08d8
+  PLUGIN_REVISION: 1b0c65d615a761ea9636aefd44974ea6a3028c3e
+  # tree_of_md with image nodes (sanitized JPEGs served at /media/) and the isbn property.
+  TREE_OF_MD_REVISION: 6ccc661aefb25ca52fe8bcb8c76aa9990ca6da45
 
 jobs:
   deploy:
