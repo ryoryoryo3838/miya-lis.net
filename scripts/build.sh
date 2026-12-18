@@ -32,8 +32,10 @@ project_vault() {
   rm -rf .projection
   mkdir .projection
   set -- $(python3 -c 'import json; print(" ".join("--scope " + f for f in json.load(open("projection.json"))["scope"]))')
+  # The images the public trees place (a book note's cover) are written,
+  # sanitized and named by their digest, to .projection/media.
   node "$projector" --vault "$vault" --out "$PWD/.projection/public-forest.json" \
-    --config projection.json --format forest "$@"
+    --media-dir "$PWD/.projection/media" --config projection.json --format forest "$@"
 }
 
 # tree_of_md's public mode validates the projection again and refuses what it
@@ -61,6 +63,11 @@ build_forest() {
   # would otherwise stay on the site.
   rm -rf output
   "$forester" build forest.toml
+  # tree_of_md points an image node at /media/<sha256>.jpg.
+  if [ -d .projection/media ]; then
+    mkdir -p output/media
+    cp .projection/media/*.jpg output/media/
+  fi
   # The theme is the forester-theme submodule (miya-lis-forester-theme).
   python3 forester-theme/scripts/decorate.py
 }
