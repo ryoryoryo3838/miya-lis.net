@@ -36,6 +36,8 @@ project_vault() {
   # sanitized and named by their digest, to .projection/media.
   node "$projector" --vault "$vault" --out "$PWD/.projection/public-forest.json" \
     --media-dir "$PWD/.projection/media" --config projection.json --format forest "$@"
+  # The subject hierarchy as SKOS, if it names nothing the projection does not.
+  python3 scripts/subjects.py "$vault/subjects.ttl" .projection/public-forest.json .projection/subjects.ttl
 }
 
 # tree_of_md's public mode validates the projection again and refuses what it
@@ -67,6 +69,9 @@ build_forest() {
   if [ -d .projection/media ]; then
     mkdir -p output/media
     cp .projection/media/*.jpg output/media/
+  fi
+  if [ -f .projection/subjects.ttl ]; then
+    cp .projection/subjects.ttl output/
   fi
   # The theme is the forester-theme submodule (miya-lis-forester-theme).
   python3 forester-theme/scripts/decorate.py
