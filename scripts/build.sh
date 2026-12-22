@@ -11,7 +11,7 @@
 #
 # The vault is private. What leaves it is settled by the Forester hybrid
 # plugin's public projection (PROJECTOR names its dist/project-public.mjs):
-# the notes under PUBLIC_SCOPE that the folder, file and heading markers make
+# the notes in projection.json's scope that the file and heading markers make
 # public, plus bibliographic records of the literature they cite. The
 # projection is fail-closed and prints only a status and diagnostic codes,
 # never note text or paths, because this repository's CI logs are public.
@@ -21,11 +21,12 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 # The forest is the repository root, laid out as `forester init` makes one.
 cd "$script_dir/.."
 
-# projection.json decides where publication starts: publicFolders are public
-# unless a #private marker says otherwise, and only the folders in scope are
-# projected at all. Markers inside the vault (#public/#private tags, folder
-# notes) refine that; nothing outside the scope is ever published, except
-# bibliographic records of literature that a public tree cites.
+# A note is public only if it says so (publish: true in its front matter);
+# projection.json names no public folder, so an unmarked note stays private
+# wherever it lies. Only the folders in its scope are projected at all, and
+# publish: false, or a #private heading, withholds what it marks. Nothing outside
+# the scope is ever published, except bibliographic records of literature that a
+# public tree cites.
 project_vault() {
   vault=$1
   projector=${PROJECTOR:?build.sh: set PROJECTOR to dist/project-public.mjs of the Forester plugin}
@@ -36,6 +37,9 @@ project_vault() {
   # sanitized and named by their digest, to .projection/media.
   node "$projector" --vault "$vault" --out "$PWD/.projection/public-forest.json" \
     --media-dir "$PWD/.projection/media" --config projection.json --format forest "$@"
+  # An empty projection is a valid one, but it is never the site: without this,
+  # a vault whose notes lost their marks would replace every page with nothing.
+  python3 -c 'import json, sys; sys.exit(0 if any(t["id"] == "index" for t in json.load(open(".projection/public-forest.json"))["trees"]) else "build.sh: the projection has no home page; nothing is published")'
   # The subject hierarchy as SKOS, if it names nothing the projection does not.
   python3 scripts/subjects.py "$vault/subjects.ttl" .projection/public-forest.json .projection/subjects.ttl
 }
