@@ -11,3 +11,5 @@ _build/
 /.hermes/plans
 # Written by `build.sh project` from the vault; never committed.
 /.projection/
+# What `build.sh favs` keeps between runs.
+/.favs/

@@ -7,6 +7,10 @@ on:
   repository_dispatch:
     types: [content-updated]
   workflow_dispatch:
+  # Once a day (05:17 in Japan), for the songs last added to the playlist. A
+  # day that brings none ends at "Skip an unchanged site".
+  schedule:
+    - cron: "17 20 * * *"
 
 # One deploy at a time: each run rebuilds the whole forest to publish the same
 # site, so overlapping them is waste.
@@ -75,6 +79,26 @@ jobs:
           npm run --prefix .plugin/plugin -s build:public >/dev/null
           PROJECTOR=.plugin/plugin/dist/project-public.mjs sh scripts/build.sh project "$GITHUB_WORKSPACE/.vault"
 
+      # The songs above the record shelf (scripts/favs.py). The cache is saved
+      # under a new key each run, since a key cannot be written twice.
+      - name: Restore the songs' albums and sleeves
+        uses: actions/cache/restore@v4
+        with:
+          path: .favs
+          key: favs-${{ github.run_id }}
+          restore-keys: favs-
+
+      - name: Fetch the songs last added to the playlist
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: sh scripts/build.sh favs
+
+      - name: Save the songs' albums and sleeves
+        uses: actions/cache/save@v4
+        with:
+          path: .favs
+          key: favs-${{ github.run_id }}-${{ github.run_attempt }}
+
       # The vault is pushed every few minutes, mostly with notes that never
       # reach the site. If neither the site's code nor the projection changed
       # since the last deploy, there is nothing to build.
@@ -83,7 +107,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .projection/deployed
-          key: deployed-${{ github.sha }}-${{ env.THEME_SHA }}-${{ hashFiles('.projection/public-forest.json', '.projection/subjects.ttl') }}
+          key: deployed-${{ github.sha }}-${{ env.THEME_SHA }}-${{ hashFiles('.projection/public-forest.json', '.projection/subjects.ttl', '.projection/favs.json') }}
           lookup-only: true
 
       - name: Skip an unchanged site
@@ -161,4 +185,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .projection/deployed
-          key: deployed-${{ github.sha }}-${{ env.THEME_SHA }}-${{ hashFiles('.projection/public-forest.json', '.projection/subjects.ttl') }}
+          key: deployed-${{ github.sha }}-${{ env.THEME_SHA }}-${{ hashFiles('.projection/public-forest.json', '.projection/subjects.ttl', '.projection/favs.json') }}

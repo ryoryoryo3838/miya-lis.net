@@ -3,6 +3,8 @@
 #
 #   build.sh project VAULT  project the vault's public trees into
 #                           .projection/public-forest.json
+#   build.sh favs           fetch the songs last added to the YouTube playlist in
+#                           favs.json (needs YOUTUBE_API_KEY), after project
 #   build.sh convert        convert that projection into trees/*.tree
 #   build.sh forest         build the forest and dress it in the site's shell
 #
@@ -38,6 +40,12 @@ project_vault() {
     --media-dir "$PWD/.projection/media" --config projection.json --format forest "$@"
   # The subject hierarchy as SKOS, if it names nothing the projection does not.
   python3 scripts/subjects.py "$vault/subjects.ttl" .projection/public-forest.json .projection/subjects.ttl
+}
+
+# The songs shown above the record shelf. .favs keeps the albums found and the
+# last answer between runs; a service that does not answer stops nothing.
+fetch_favs() {
+  python3 scripts/favs.py favs.json .favs .projection/favs.json .projection/media
 }
 
 # tree_of_md's public mode validates the projection again and refuses what it
@@ -79,10 +87,11 @@ build_forest() {
 
 case "${1:-}" in
   project) project_vault "${2:?usage: build.sh project VAULT}" ;;
+  favs) fetch_favs ;;
   convert) convert_projection ;;
   forest) build_forest ;;
   *)
-    echo "usage: build.sh project VAULT | build.sh convert | build.sh forest" >&2
+    echo "usage: build.sh project VAULT | build.sh favs | build.sh convert | build.sh forest" >&2
     exit 2
     ;;
 esac
