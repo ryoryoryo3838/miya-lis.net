@@ -11,11 +11,15 @@
 // - /aboutme-en/ is redirected to /aboutme/?lang=en, so every link to a page
 //   is the same in both languages.
 //
+// /admin is not a page: it sends to the owner's own site, which asks for a
+// login. Nothing of that site is served here. No note can have the id "admin".
+//
 // A page without an English version answers in Japanese whatever is asked.
 // Everything that is not a page goes straight to the static assets.
 
 const EN = "-en";
 const HOME = "index";
+const ADMIN = "https://admin.miya-lis.net/";
 const YEAR = 60 * 60 * 24 * 365;
 
 function language(request, url) {
@@ -40,6 +44,8 @@ function route(id) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/admin" || url.pathname === "/admin/") return Response.redirect(ADMIN, 302);
+
     const id = tree(url.pathname);
     if (id === null) return env.ASSETS.fetch(request);
 
