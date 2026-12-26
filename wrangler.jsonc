@@ -8,13 +8,14 @@
   "workers_dev": false,
   "preview_urls": false,
   // worker.js serves both languages of a page at one address (?lang=en, a
-  // cookie) and redirects the English trees' own addresses there. It runs
-  // before the assets only for page paths; the rest is served directly.
+  // cookie), redirects the English trees' own addresses there, and sends /admin
+  // to the owner's own site. It runs before the assets only for page paths; the
+  // rest is served directly.
   "main": "worker.js",
   "assets": {
     "directory": "./output",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/*/", "/*/index.html", "/index.html"],
+    "run_worker_first": ["/", "/admin", "/*/", "/*/index.html", "/index.html"],
     // The forest is a real multi-page tree: every route is a directory with an
     // index.html, and the default html_handling already maps /aboutme to
     // /aboutme/index.html. Serving the root entry for anything missing would
